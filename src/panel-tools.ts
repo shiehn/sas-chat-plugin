@@ -209,8 +209,8 @@ export async function buildPanelTools(
   // BUT `tool_search` advertises those deferred tools to the agent, and
   // Gemini will happily emit function-calls for them. If we rejected on
   // first miss, the `tool_search → invoke` contract would be broken and
-  // every deferred composite (render_to_performance, create_transition,
-  // deck_*, audio_routing_*, history/undo, etc.) would be unreachable
+  // every deferred tool (make_beat, transition_remove, arrangement_*,
+  // audio_*_routing_config, sas_history_*, etc.) would be unreachable
   // from chat. So on a miss we consult the FULL surface
   // (`includeDeferred: true`) once, cache, and dispatch as normal.
   //

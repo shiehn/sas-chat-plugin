@@ -49,8 +49,8 @@ const SCENE_TOOLS: PluginAppTool[] = [
 // chat-plugin must resolve them on-demand when the agent invokes by name.
 const DEFERRED_ONLY_TOOLS: PluginAppTool[] = [
   {
-    name: 'render_to_performance',
-    description: 'Render the scene to the performance deck',
+    name: 'make_beat',
+    description: 'Make a beat in the scene',
     inputSchema: {
       type: 'object',
       properties: {
@@ -62,15 +62,14 @@ const DEFERRED_ONLY_TOOLS: PluginAppTool[] = [
     scope: 'scene',
   },
   {
-    name: 'create_transition',
-    description: 'Create a transition between two scenes',
+    name: 'transition_remove',
+    description: 'Remove a transition crossfade or fade',
     inputSchema: {
       type: 'object',
       properties: {
-        fromScene: { type: 'string' },
-        toScene: { type: 'string' },
+        target: { type: 'string' },
       },
-      required: ['fromScene', 'toScene'],
+      required: ['target'],
     },
     scope: 'project',
   },
@@ -280,7 +279,7 @@ describe('buildPanelTools', () => {
         cliPaths: CLI_PATHS,
       });
 
-      const result = await executor('render_to_performance', {});
+      const result = await executor('make_beat', {});
 
       expect(result.success).toBe(true);
       // Build-time call (scope:'scene') + on-demand deferred call.
@@ -289,7 +288,7 @@ describe('buildPanelTools', () => {
       expect(host.listAppTools).toHaveBeenNthCalledWith(2, { includeDeferred: true });
       expect(mockInvokeSas).toHaveBeenCalledWith(
         expect.objectContaining({
-          action: 'render_to_performance',
+          action: 'make_beat',
           // sceneId injection still fires for deferred tools that declare
           // a sceneId property.
           params: { sceneId: 'scene-uuid-abc' },
@@ -305,8 +304,8 @@ describe('buildPanelTools', () => {
         cliPaths: CLI_PATHS,
       });
 
-      await executor('render_to_performance', {});
-      await executor('render_to_performance', {});
+      await executor('make_beat', {});
+      await executor('make_beat', {});
 
       // Two invocations, but only ONE deferred-surface lookup
       // (build-time scope:'scene' + one includeDeferred:true).
@@ -339,8 +338,8 @@ describe('buildPanelTools', () => {
       host.listAppTools.mockClear();
 
       await Promise.all([
-        executor('render_to_performance', {}),
-        executor('create_transition', { fromScene: 'A', toScene: 'B' }),
+        executor('make_beat', {}),
+        executor('transition_remove', { target: 'group-a' }),
       ]);
 
       // Two distinct deferred tools, but only ONE includeDeferred call —
@@ -394,7 +393,7 @@ describe('buildPanelTools', () => {
         cliPaths: CLI_PATHS,
       });
 
-      const first = await executor('render_to_performance', {});
+      const first = await executor('make_beat', {});
       expect(first.success).toBe(false);
       expect(first.stderr).toContain('Unable to look up deferred tool');
       expect(first.stderr).toContain('engine unreachable');
@@ -402,7 +401,7 @@ describe('buildPanelTools', () => {
 
       // Retry — the in-flight handle was cleared, so this hits the
       // (now successful) listAppTools impl and dispatches.
-      const second = await executor('render_to_performance', {});
+      const second = await executor('make_beat', {});
       expect(second.success).toBe(true);
       expect(deferredCallCount).toBe(3);
       expect(mockInvokeSas).toHaveBeenCalledTimes(1);
@@ -416,17 +415,16 @@ describe('buildPanelTools', () => {
         cliPaths: CLI_PATHS,
       });
 
-      const result = await executor('create_transition', {
-        fromScene: 'Verse',
-        toScene: 'Chorus',
+      const result = await executor('transition_remove', {
+        target: 'group-1',
       });
 
       expect(result.success).toBe(true);
       expect(mockInvokeSas).toHaveBeenCalledWith(
         expect.objectContaining({
-          action: 'create_transition',
-          // create_transition has no sceneId in its schema, so no injection.
-          params: { fromScene: 'Verse', toScene: 'Chorus' },
+          action: 'transition_remove',
+          // transition_remove has no sceneId in its schema, so no injection.
+          params: { target: 'group-1' },
         }),
       );
     });
