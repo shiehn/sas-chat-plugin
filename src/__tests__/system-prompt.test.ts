@@ -132,7 +132,6 @@ describe('DEFAULT_SYSTEM_PROMPT — S&S domain vocabulary', () => {
     // P2: own-only undo — "undo what I did on my phone" must use fromOtherDevice.
     expect(DEFAULT_SYSTEM_PROMPT).toMatch(/it undoes only THIS desktop's own edits/);
     expect(DEFAULT_SYSTEM_PROMPT).toMatch(/To undo a change made on the phone \/ the web, pass fromOtherDevice: true/);
-    expect(DEFAULT_SYSTEM_PROMPT).toMatch(/`arrangement_sync_status` lastRemote names that batch/);
     // S-082: the edit tools resolve names, so no mandatory arrangement_get
     // id-lookup hop before every edit.
     expect(DEFAULT_SYSTEM_PROMPT).toMatch(/They take NAMES directly/);
@@ -188,41 +187,10 @@ describe('DEFAULT_SYSTEM_PROMPT — S&S domain vocabulary', () => {
     expect(DEFAULT_SYSTEM_PROMPT).toMatch(/the job result's `folder` is where it went/);
   });
 
-  it('routes arrangement sync / import / share to the local arrangement_* tools, not the cloud arranger_*', () => {
-    // S-065: sync of the project's LOCAL arrangement; proposals are never
-    // auto-applied. S-105 (D-051): importing one REPLACES the project's
-    // arrangement as one undoable step (no new local arrangement any more).
-    for (const name of [
-      'arrangement_sync_status',
-      'arrangement_sync',
-      'arrangement_import_proposal',
-      'arrangement_share',
-    ]) {
-      expect(DEFAULT_SYSTEM_PROMPT).toContain(name);
+  it('names no removed arrangement sync tool (S-591C: the app removed the desktop cloud sync; gap sas-app-mgmt #595)', () => {
+    for (const name of ['arrangement_sync_status', 'arrangement_sync', 'arrangement_import_proposal', 'arrangement_share']) {
+      expect(DEFAULT_SYSTEM_PROMPT).not.toMatch(new RegExp(`\\b${name}\\b`));
     }
-    expect(DEFAULT_SYSTEM_PROMPT).toMatch(/arrangement_share` \(action get\|create\|rotate\|revoke/);
-    expect(DEFAULT_SYSTEM_PROMPT).toMatch(/NOT the cloud `arranger_\*` draft tools/);
-    expect(DEFAULT_SYSTEM_PROMPT).toMatch(
-      /arrangement_import_proposal` \(a draftId from the sync status → it REPLACES the project's arrangement as ONE undoable step: `arrangement_undo` brings the previous version back; the variant library is kept\)/,
-    );
-    expect(DEFAULT_SYSTEM_PROMPT).not.toMatch(/a NEW local arrangement/);
-    expect(DEFAULT_SYSTEM_PROMPT).not.toMatch(/the original is untouched/);
-    // S-200: web insertability depends on the background scene preparation —
-    // webPrep (sync_status / sync) answers "why can't I insert X on the web".
-    expect(DEFAULT_SYSTEM_PROMPT).toMatch(/"why can't I insert the Verse on the web"/);
-    expect(DEFAULT_SYSTEM_PROMPT).toMatch(/`webPrep` = the background preparation that renders every scene so it is insertable on the web/);
-    expect(DEFAULT_SYSTEM_PROMPT).toMatch(/prepareAllScenes \/ pausePreparation/);
-    // D-089: background stem uploads — status `upload`, now:true = full speed,
-    // pauseUploads pauses / resumes them.
-    expect(DEFAULT_SYSTEM_PROMPT).toMatch(/"why hasn't my phone got the new scene yet"/);
-    expect(DEFAULT_SYSTEM_PROMPT).toMatch(/`upload` = the background stem uploads that put new audio on the phone \/ web/);
-    expect(DEFAULT_SYSTEM_PROMPT).toMatch(/now: true also uploads at full speed right away; pauseUploads true \/ false pauses \/ resumes the background uploads/);
-    // S-210 (D-090) superseded S-198: mute / solo are per view — Compose's
-    // mutes (track or bus) no longer silence an arrangement row.
-    expect(DEFAULT_SYSTEM_PROMPT).toMatch(/only the arranger's own M \/ S silence a row here; each entry says why: row-muted or other-row-soloed/);
-    expect(DEFAULT_SYSTEM_PROMPT).toMatch(/Mute \/ solo are PER VIEW/);
-    expect(DEFAULT_SYSTEM_PROMPT).toMatch(/Compose's mutes \/ solos \/ bus mutes never touch it/);
-    expect(DEFAULT_SYSTEM_PROMPT).not.toMatch(/composer mute[^.;]*silences a row here/);
   });
 
   it('teaches one arrangement per project (D-051): no lifecycle tools, no arrangementId', () => {
@@ -324,8 +292,7 @@ describe('DEFAULT_SYSTEM_PROMPT — S&S domain vocabulary', () => {
       'arrangement_set_layer', 'arrangement_fade_section', 'arrangement_place_treatment',
       'arrangement_remove_treatment', 'arrangement_copy', 'arrangement_paste', 'arrangement_delete_region',
       'arrangement_duplicate', 'arrangement_split', 'arrangement_join', 'arrangement_undo', 'arrangement_redo',
-      'arrangement_export', 'arrangement_export_cancel', 'arrangement_sync_status', 'arrangement_sync',
-      'arrangement_import_proposal', 'arrangement_share', 'arrangement_set_track_mute',
+      'arrangement_export', 'arrangement_export_cancel', 'arrangement_set_track_mute',
       'arrangement_set_track_solo', 'arrangement_restore_track', 'arrangement_get_loop', 'arrangement_set_loop',
       'arrangement_normalize_kick_levels', 'arrangement_set_scene_gain',
     ]);
